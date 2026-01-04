@@ -11,33 +11,39 @@ interface Props {
 }
 
 const getRelativeTime = (dateStr: string, type: 'appointment' | 'schedule', now: Date, locale: string) => {
-    // Basic formatting for now, complex localization of relative time needs a library or more extensive maps.
-    // Keeping simple English structure for now but can be extended.
     const target = new Date(dateStr);
     const diffMs = target.getTime() - now.getTime();
-    if (diffMs < 0) return "Started"; 
+    if (diffMs < 0) return getTranslation('started', locale); 
 
     const diffMins = Math.floor(diffMs / 60000);
     const diffHours = Math.floor(diffMins / 60);
     const diffDays = Math.floor(diffHours / 24);
 
+    const format = (key: string, replacements: Record<string, number>) => {
+        let text = getTranslation(key, locale);
+        for (const [k, v] of Object.entries(replacements)) {
+            text = text.replace(`{${k}}`, v.toString());
+        }
+        return text;
+    };
+
     if (type === 'appointment') {
         if (diffDays > 0) {
             const remHours = diffHours % 24;
-            return `in ${diffDays}d ${remHours}h`;
+            return format('in_d_h', { d: diffDays, h: remHours });
         }
          if (diffHours > 0) {
              const remMins = diffMins % 60;
-             return `in ${diffHours}h ${remMins}m`;
+             return format('in_h_m', { h: diffHours, m: remMins });
          }
-         return `in ${diffMins}m`;
+         return format('in_m', { m: diffMins });
     } else {
-        if (diffDays > 0) return `in ${diffDays}d`;
+        if (diffDays > 0) return format('in_d', { d: diffDays });
         if (diffHours > 0) {
             const remMins = diffMins % 60;
-            return `in ${diffHours}h ${remMins}m`;
+            return format('in_h_m', { h: diffHours, m: remMins });
         }
-        return `in ${diffMins}m`;
+        return format('in_m', { m: diffMins });
     }
 };
 
@@ -71,7 +77,6 @@ export const CalendarWidget: React.FC<Props> = ({ events, nextEvent, configEmail
       </div>
 
       <div className="flex-1 p-8 overflow-y-auto">
-        {/* Removed "Schedule" text as requested */}
         
         {pendingEvents.length === 0 ? (
            <p className="text-2xl text-gray-500 italic mt-10">{getTranslation('no_events', locale)}</p>

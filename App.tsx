@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { WeatherWidget } from './components/WeatherWidget';
 import { CalendarWidget } from './components/CalendarWidget';
 import { DEFAULT_CONFIG_YAML, Icons } from './constants';
@@ -28,7 +28,12 @@ const App: React.FC = () => {
 
   const [events, setEvents] = useState<CalendarEvent[]>([]);
   const [nextEvent, setNextEvent] = useState<CalendarEvent | null>(null);
-  const [userName, setUserName] = useState<string>(config.gmail_account);
+  
+  // User name defaults to 'User', updated after sign in
+  const [userName, setUserName] = useState<string>("User");
+  
+  // Locale defaults to browser preference or 'en-US', updated after sign in
+  const [locale, setLocale] = useState<string>(navigator.language || 'en-US');
   
   const [showConfig, setShowConfig] = useState(false);
   const [isCalendarAuthenticated, setIsCalendarAuthenticated] = useState(false);
@@ -40,14 +45,6 @@ const App: React.FC = () => {
   const weatherIntervalRef = useRef<any>(null);
   const calendarIntervalRef = useRef<any>(null);
 
-  // Determine Locale
-  const currentLocale = useMemo(() => {
-    if (config.language && config.language.trim() !== '') {
-      return config.language;
-    }
-    return navigator.language || 'en-US';
-  }, [config.language]);
-
   // Fetch Weather using WeatherService (Google Maps Geo + Open-Meteo)
   const fetchWeather = useCallback(async () => {
     const currentKey = process.env.API_KEY;
@@ -58,7 +55,7 @@ const App: React.FC = () => {
     setLoadingWeather(true);
     setWeatherError(null);
     try {
-      const data = await weatherServiceRef.current.getWeather(config.weather_location, currentLocale);
+      const data = await weatherServiceRef.current.getWeather(config.weather_location, locale);
       setWeatherData(data);
     } catch (err: any) {
       console.error("Weather Fetch Error:", err);
@@ -66,7 +63,7 @@ const App: React.FC = () => {
     } finally {
       setLoadingWeather(false);
     }
-  }, [config.weather_location, currentLocale]);
+  }, [config.weather_location, locale]);
 
   // Fetch Calendar
   const fetchCalendar = useCallback(async () => {
@@ -122,8 +119,11 @@ const App: React.FC = () => {
       }
 
       try {
-          const { name } = await calendarServiceRef.current.signIn();
+          const { name, locale: userLocale } = await calendarServiceRef.current.signIn();
           setUserName(name);
+          if (userLocale) {
+            setLocale(userLocale);
+          }
           setIsCalendarAuthenticated(true);
           // Fetch immediately
           const { events, nextEvent } = await calendarServiceRef.current.getEvents();
@@ -167,7 +167,7 @@ const App: React.FC = () => {
                 data={weatherData} 
                 location={config.weather_location} 
                 loading={loadingWeather}
-                locale={currentLocale}
+                locale={locale}
             />
             {weatherError && (
                 <div className="absolute bottom-4 left-4 text-red-600 bg-white border border-red-600 p-2 font-mono text-xs max-w-xs break-words z-10">
@@ -182,7 +182,7 @@ const App: React.FC = () => {
                 events={events}
                 nextEvent={nextEvent}
                 configEmail={userName}
-                locale={currentLocale}
+                locale={locale}
             />
             
             {/* Sign In Overlay if configured but not authenticated */}
@@ -192,7 +192,7 @@ const App: React.FC = () => {
                         onClick={handleGoogleSignIn}
                         className="bg-black text-white px-4 py-2 font-bold uppercase tracking-wider text-sm hover:bg-gray-800"
                      >
-                        {getTranslation('sync_button', currentLocale)}
+                        {getTranslation('sync_button', locale)}
                      </button>
                 </div>
             )}
@@ -203,18 +203,16 @@ const App: React.FC = () => {
       {showConfig && (
         <div className="absolute inset-0 bg-white/90 backdrop-blur-sm z-50 flex items-center justify-center p-10">
             <div className="bg-white border-4 border-black p-8 w-full max-w-2xl shadow-2xl">
-                <h2 className="text-4xl font-black mb-6">Configuration</h2>
+                <h2 className="text-4xl font-black mb-6">{getTranslation('configuration', locale)}</h2>
                 <div className="mb-4">
-                    <label className="block font-bold mb-2">Config YAML</label>
+                    <label className="block font-bold mb-2">{getTranslation('config_yaml', locale)}</label>
                     <textarea 
                         className="w-full h-64 border-2 border-black p-4 font-mono text-sm resize-none focus:outline-none focus:ring-4 ring-gray-300"
                         value={configStr}
                         onChange={(e) => setConfigStr(e.target.value)}
                     />
                     <p className="text-xs text-gray-500 mt-2">
-                        To enable Real Calendar, provide a <b>google_client_id</b> from your GCP Console.<br/>
-                        For long-lived sessions (Code Flow), provide a <b>google_client_secret</b> as well.<br/>
-                        Ensure <code>{window.location.origin}</code> is added to "Authorized Javascript Origins".
+                        {getTranslation('config_help', locale)}
                     </p>
                 </div>
                 <div className="flex justify-end gap-4">
@@ -222,13 +220,13 @@ const App: React.FC = () => {
                         onClick={() => setShowConfig(false)}
                         className="px-6 py-3 font-bold border-2 border-black hover:bg-gray-100"
                     >
-                        Cancel
+                        {getTranslation('cancel', locale)}
                     </button>
                     <button 
                         onClick={handleConfigSave}
                         className="px-6 py-3 font-bold bg-black text-white border-2 border-black hover:bg-gray-800"
                     >
-                        Save & Reload
+                        {getTranslation('save_reload', locale)}
                     </button>
                 </div>
             </div>

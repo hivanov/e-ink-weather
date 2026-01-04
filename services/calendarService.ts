@@ -13,8 +13,6 @@ export class CalendarService {
   constructor(clientId: string, clientSecret?: string) {
     this.clientId = clientId;
     // clientSecret is purposely ignored to force Implicit Flow (Token Flow)
-    // This avoids the 'redirect_uri=storagerelay' 400 error common in client-side apps
-    // without a strictly configured backend origin.
   }
 
   async init(): Promise<void> {
@@ -35,7 +33,6 @@ export class CalendarService {
         console.log("[CalendarService] GAPI Client Initialized.");
 
         // We use initTokenClient (Implicit Flow) exclusively now.
-        // It returns an access token directly without the Code Exchange step that causes CORS/Relay issues.
         console.log("[CalendarService] Initializing Token Client (Implicit Flow)...");
         this.tokenClient = google.accounts.oauth2.initTokenClient({
             client_id: this.clientId,
@@ -43,7 +40,8 @@ export class CalendarService {
             callback: '', // defined at request time
             error_callback: (err: any) => {
                 console.error("[CalendarService] Auth Error Callback:", err);
-            }
+            },
+            ux_mode: 'popup',
         });
 
     } catch (e) {
@@ -51,7 +49,7 @@ export class CalendarService {
     }
   }
 
-  async signIn(): Promise<{ name: string; email: string }> {
+  async signIn(): Promise<{ name: string; email: string; locale?: string }> {
     console.log("[CalendarService] Sign In requested via Implicit Flow.");
     return new Promise((resolve, reject) => {
         this.tokenClient.callback = async (resp: any) => {
@@ -78,8 +76,10 @@ export class CalendarService {
                     
                     this.userEmail = userInfo.email;
                     this.userName = userInfo.name || userInfo.email;
-                    console.log(`[CalendarService] Authenticated as ${this.userEmail}`);
-                    resolve({ name: this.userName, email: this.userEmail });
+                    const locale = userInfo.locale;
+                    
+                    console.log(`[CalendarService] Authenticated as ${this.userEmail}, Locale: ${locale}`);
+                    resolve({ name: this.userName, email: this.userEmail, locale });
                 } catch (e) {
                     console.warn("[CalendarService] User Info fetch failed, falling back.");
                     resolve({ name: "Authenticated User", email: "User" });

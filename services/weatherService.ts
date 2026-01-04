@@ -29,6 +29,26 @@ export class WeatherService {
       return new Date(dateStr).toLocaleDateString(locale, { weekday: 'long' });
   }
 
+  // Determine preferred units based on locale
+  private getUnits(locale: string) {
+    const code = (locale.split('-')[1] || '').toUpperCase();
+    
+    // Countries using Fahrenheit (US, Liberia, Myanmar)
+    const useFahrenheit = ['US', 'LR', 'MM'].includes(code);
+    
+    // Countries using MPH (US, UK, Liberia, Myanmar)
+    const useMph = ['US', 'GB', 'LR', 'MM'].includes(code);
+
+    return {
+        temperature_unit: useFahrenheit ? 'fahrenheit' : 'celsius',
+        wind_speed_unit: useMph ? 'mph' : 'kmh',
+        labels: {
+            temp: useFahrenheit ? '°F' : '°C',
+            speed: useMph ? 'mph' : 'kmh'
+        }
+    };
+  }
+
   // Helper: Get coordinates once. 
   // 1. Try Google Maps Geocoding (if API key).
   // 2. Fallback to Open-Meteo Geocoding.
@@ -87,21 +107,97 @@ export class WeatherService {
       return coords;
   }
 
+  // Fetch AQI from Google Air Quality API
+  private async getAirQuality(lat: number, lng: number): Promise<number | undefined> {
+      if (!this.apiKey) return undefined;
+      
+      try {
+          console.log(`[WeatherService] Fetching Google Air Quality for ${lat}, ${lng}`);
+          const res = await fetch(`https://airquality.googleapis.com/v1/currentConditions:lookup?key=${this.apiKey}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ location: { latitude: lat, longitude: lng } })
+          }).then(r => r.json());
+          
+          if (res.indexes && res.indexes.length > 0) {
+              // Google AQI is usually returned in the 'aqi' field of the first index
+              const aqi = res.indexes[0].aqi; 
+              console.log(`[WeatherService] Google AQI: ${aqi}`);
+              return aqi;
+          }
+      } catch (e) {
+          console.error("[WeatherService] Google Air Quality API failed", e);
+      }
+      return undefined;
+  }
+
+  // Fetch Pollen data from Google Pollen API
+  private async getPollen(lat: number, lng: number): Promise<WeatherData['current']['pollen'] | undefined> {
+      if (!this.apiKey) return undefined;
+
+      try {
+          console.log(`[WeatherService] Fetching Google Pollen for ${lat}, ${lng}`);
+          const res = await fetch(`https://pollen.googleapis.com/v1/forecast:lookup?key=${this.apiKey}&location.latitude=${lat}&location.longitude=${lng}&days=1`, {
+             headers: { 'Content-Type': 'application/json' }
+          }).then(r => r.json());
+
+          if (res.dailyInfo && res.dailyInfo.length > 0) {
+             const today = res.dailyInfo[0];
+             const types = today.pollenTypeInfo || [];
+             
+             // Find the pollen type with the highest index value
+             let maxScore = -1;
+             let dominantType = "None";
+             let category = "Low";
+
+             for (const type of types) {
+                 const val = type.indexInfo?.value || 0;
+                 if (val > maxScore) {
+                     maxScore = val;
+                     dominantType = type.code; // e.g., GRASS, TREE, WEED
+                     category = type.indexInfo?.category || "Low";
+                 }
+             }
+             
+             // Clean up dominant type string
+             dominantType = dominantType.charAt(0).toUpperCase() + dominantType.slice(1).toLowerCase();
+
+             return {
+                 score: maxScore,
+                 category: category,
+                 dominantType: dominantType
+             };
+          }
+      } catch (e) {
+          console.error("[WeatherService] Google Pollen API failed", e);
+      }
+      return undefined;
+  }
+
   async getWeather(location: string, locale: string = "en-US"): Promise<WeatherData> {
     try {
-        // Step 1: Get Coords (Cached after first successful call)
+        // Step 1: Get Coords (Google Maps or OpenMeteo)
         const { lat, lng, name } = await this.getCoordinates(location, locale);
         
-        // Step 2: Fetch Weather Data (Always Open-Meteo)
-        // Note: Using Open-Meteo is efficient and "google weather api" as requested by user in this context 
-        // usually refers to using the data found by the google map search or standard open meteo structure.
-        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7`;
+        // Step 2: Determine Units
+        const units = this.getUnits(locale);
+
+        // Step 3: Fetch Weather Data (Open-Meteo)
+        // Note: we request the units specifically based on locale.
+        const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,is_day,weather_code,wind_speed_10m,wind_direction_10m&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=7&temperature_unit=${units.temperature_unit}&wind_speed_unit=${units.wind_speed_unit}`;
         
         const wRes = await fetch(weatherUrl).then(r => r.json());
 
         if (wRes.error) {
             throw new Error(wRes.reason || "Weather API Error");
         }
+
+        // Step 4: Fetch Environmental Data (Google APIs)
+        // Execute in parallel for speed
+        const [aqi, pollen] = await Promise.all([
+            this.getAirQuality(lat, lng),
+            this.getPollen(lat, lng)
+        ]);
 
         const current = wRes.current;
         const daily = wRes.daily;
@@ -116,7 +212,7 @@ export class WeatherService {
         for (let i = currentHourIndex; i < currentHourIndex + 8 && i < hourly.time.length; i++) {
             hourlyData.push({
                 time: hourly.time[i].substring(11, 16),
-                temp_c: hourly.temperature_2m[i]
+                temp: hourly.temperature_2m[i]
             });
         }
 
@@ -124,8 +220,8 @@ export class WeatherService {
         for(let i=0; i<5; i++) {
             forecast.push({
                 day: this.getDayName(daily.time[i], locale),
-                temp_max_c: daily.temperature_2m_max[i],
-                temp_min_c: daily.temperature_2m_min[i],
+                temp_max: daily.temperature_2m_max[i],
+                temp_min: daily.temperature_2m_min[i],
                 condition: this.getCondition(daily.weather_code[i])
             });
         }
@@ -135,15 +231,22 @@ export class WeatherService {
 
         return {
             location_name: name,
+            units: {
+                temp: units.labels.temp,
+                speed: units.labels.speed
+            },
             current: {
-                temp_c: current.temperature_2m,
+                temp: current.temperature_2m,
                 condition: this.getCondition(current.weather_code),
+                is_day: current.is_day, // Pass through is_day (1 or 0)
                 humidity: current.relative_humidity_2m,
-                wind_kph: current.wind_speed_10m,
+                wind_speed: current.wind_speed_10m,
                 wind_degree: current.wind_direction_10m,
                 wind_dir: windDir,
-                uv_index: daily.uv_index_max[0], 
-                moon_phase: "Waning Gibbous", // Static fallback
+                uv_index: daily.uv_index_max[0],
+                aqi: aqi,
+                pollen: pollen,
+                moon_phase: "Waning Gibbous", 
                 alerts: [], 
                 astronomy: {
                     sunrise: daily.sunrise[0].substring(11, 16),

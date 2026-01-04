@@ -1,40 +1,467 @@
 
 export const translations: Record<string, Record<string, string>> = {
   'en-US': {
+    // Labels
     humidity: 'Humidity',
     uv_index: 'UV Index',
     wind: 'Wind',
     dir: 'Dir',
+    pollen: 'Pollen',
+    aqi: 'AQI',
     todays_trend: "Today's Trend",
-    today: 'Today',
     calendar: 'Calendar',
-    schedule: 'Schedule',
     up_next: 'Up Next',
     no_events: 'No pending events for today.',
     loading: 'Loading...',
     weather_unavailable: 'Weather data unavailable',
-    sync_button: 'Sync Google Calendar'
+    sync_button: 'Sync Google Calendar',
+    configuration: 'Configuration',
+    config_yaml: 'Config YAML',
+    cancel: 'Cancel',
+    save_reload: 'Save & Reload',
+    config_help: 'To enable Real Calendar, provide a Google Client ID. Ensure the origin is added to Authorized Javascript Origins.',
+    
+    // Units
+    speed_kmh: 'km/h',
+    speed_mph: 'mph',
+
+    // Time
+    started: 'Started',
+    in_d_h: 'in {d}d {h}h',
+    in_h_m: 'in {h}h {m}m',
+    in_m: 'in {m}m',
+    in_d: 'in {d}d',
+    
+    // Weather Conditions
+    'Sunny': 'Sunny',
+    'Partly Cloudy': 'Partly Cloudy',
+    'Fog': 'Fog',
+    'Drizzle': 'Drizzle',
+    'Rain': 'Rain',
+    'Freezing Rain': 'Freezing Rain',
+    'Snow': 'Snow',
+    'Snow Grains': 'Snow Grains',
+    'Rain Showers': 'Rain Showers',
+    'Snow Showers': 'Snow Showers',
+    'Storm': 'Storm',
+    'Cloudy': 'Cloudy',
+    'Clear': 'Clear',
+    
+    // Wind Directions
+    'N': 'N', 'NE': 'NE', 'E': 'E', 'SE': 'SE', 
+    'S': 'S', 'SW': 'SW', 'W': 'W', 'NW': 'NW',
+
+    // Pollen
+    'Grass': 'Grass', 'Tree': 'Tree', 'Weed': 'Weed',
+    'Low': 'Low', 'Moderate': 'Moderate', 'High': 'High', 'Very High': 'Very High'
   },
   'bg-BG': {
     humidity: 'Влажност',
     uv_index: 'UV Индекс',
     wind: 'Вятър',
     dir: 'Посока',
+    pollen: 'Полени',
+    aqi: 'AQI',
     todays_trend: 'Тенденция днес',
-    today: 'Днес',
     calendar: 'Календар',
-    schedule: 'График',
     up_next: 'Следващо',
     no_events: 'Няма предстоящи събития за днес.',
     loading: 'Зареждане...',
     weather_unavailable: 'Няма данни за времето',
-    sync_button: 'Синхронизиране'
+    sync_button: 'Синхронизиране',
+    configuration: 'Конфигурация',
+    config_yaml: 'YAML Конфигурация',
+    cancel: 'Отказ',
+    save_reload: 'Запис и Презареждане',
+    config_help: 'За да активирате календара, въведете Google Client ID. Уверете се, че домейнът е добавен в Authorized Javascript Origins.',
+    
+    speed_kmh: 'км/ч',
+    speed_mph: 'мили/ч',
+
+    started: 'Започнало',
+    in_d_h: 'след {d}д {h}ч',
+    in_h_m: 'след {h}ч {m}м',
+    in_m: 'след {m}м',
+    in_d: 'след {d}д',
+
+    'Sunny': 'Слънчево',
+    'Partly Cloudy': 'Предимно облачно',
+    'Fog': 'Мъгла',
+    'Drizzle': 'Ръмеж',
+    'Rain': 'Дъжд',
+    'Freezing Rain': 'Леден дъжд',
+    'Snow': 'Сняг',
+    'Snow Grains': 'Снежни зърна',
+    'Rain Showers': 'Дъждовни превалявания',
+    'Snow Showers': 'Снежни превалявания',
+    'Storm': 'Буря',
+    'Cloudy': 'Облачно',
+    'Clear': 'Ясно',
+
+    'N': 'С', 'NE': 'СИ', 'E': 'И', 'SE': 'ЮИ', 
+    'S': 'Ю', 'SW': 'ЮЗ', 'W': 'З', 'NW': 'СЗ',
+
+    'Grass': 'Треви', 'Tree': 'Дървета', 'Weed': 'Плевели',
+    'Low': 'Ниско', 'Moderate': 'Умерено', 'High': 'Високо', 'Very High': 'Много високо'
   },
-  // Add more languages as needed, fallback to English
+  'ru-RU': {
+    humidity: 'Влажность',
+    uv_index: 'УФ-индекс',
+    wind: 'Ветер',
+    dir: 'Напр.',
+    pollen: 'Пыльца',
+    aqi: 'IQAir',
+    todays_trend: 'Тренд дня',
+    calendar: 'Календарь',
+    up_next: 'Далее',
+    no_events: 'На сегодня событий нет.',
+    loading: 'Загрузка...',
+    weather_unavailable: 'Нет данных о погоде',
+    sync_button: 'Синхронизация',
+    configuration: 'Настройки',
+    config_yaml: 'YAML Конфиг',
+    cancel: 'Отмена',
+    save_reload: 'Сохранить',
+    config_help: 'Введите Google Client ID для календаря. Добавьте домен в Authorized Javascript Origins.',
+    
+    speed_kmh: 'км/ч',
+    speed_mph: 'миль/ч',
+
+    started: 'Началось',
+    in_d_h: 'через {d}д {h}ч',
+    in_h_m: 'через {h}ч {m}м',
+    in_m: 'через {m}м',
+    in_d: 'через {d}д',
+
+    'Sunny': 'Солнечно',
+    'Partly Cloudy': 'Переменная облачность',
+    'Fog': 'Туман',
+    'Drizzle': 'Изморось',
+    'Rain': 'Дождь',
+    'Freezing Rain': 'Ледяной дождь',
+    'Snow': 'Снег',
+    'Snow Grains': 'Снежная крупа',
+    'Rain Showers': 'Ливень',
+    'Snow Showers': 'Снегопад',
+    'Storm': 'Гроза',
+    'Cloudy': 'Облачно',
+    'Clear': 'Ясно',
+
+    'N': 'С', 'NE': 'СВ', 'E': 'В', 'SE': 'ЮВ', 
+    'S': 'Ю', 'SW': 'ЮЗ', 'W': 'З', 'NW': 'СЗ',
+
+    'Grass': 'Травы', 'Tree': 'Деревья', 'Weed': 'Сорняки',
+    'Low': 'Низкий', 'Moderate': 'Средний', 'High': 'Высокий', 'Very High': 'Очень высокий'
+  },
+  'es-ES': {
+    humidity: 'Humedad',
+    uv_index: 'Índice UV',
+    wind: 'Viento',
+    dir: 'Dir',
+    pollen: 'Polen',
+    aqi: 'ICA',
+    todays_trend: 'Tendencia hoy',
+    calendar: 'Calendario',
+    up_next: 'Siguiente',
+    no_events: 'No hay eventos hoy.',
+    loading: 'Cargando...',
+    weather_unavailable: 'Sin datos del tiempo',
+    sync_button: 'Sincronizar',
+    configuration: 'Configuración',
+    config_yaml: 'Config YAML',
+    cancel: 'Cancelar',
+    save_reload: 'Guardar',
+    config_help: 'Para usar el calendario, añade un Google Client ID.',
+
+    speed_kmh: 'km/h',
+    speed_mph: 'mi/h',
+
+    started: 'Empezado',
+    in_d_h: 'en {d}d {h}h',
+    in_h_m: 'en {h}h {m}m',
+    in_m: 'en {m}m',
+    in_d: 'en {d}d',
+
+    'Sunny': 'Soleado',
+    'Partly Cloudy': 'Parcialmente nublado',
+    'Fog': 'Niebla',
+    'Drizzle': 'Llovizna',
+    'Rain': 'Lluvia',
+    'Freezing Rain': 'Lluvia helada',
+    'Snow': 'Nieve',
+    'Snow Grains': 'Granizo fino',
+    'Rain Showers': 'Chubascos',
+    'Snow Showers': 'Nevadas',
+    'Storm': 'Tormenta',
+    'Cloudy': 'Nublado',
+    'Clear': 'Despejado',
+
+    'N': 'N', 'NE': 'NE', 'E': 'E', 'SE': 'SE', 
+    'S': 'S', 'SW': 'SO', 'W': 'O', 'NW': 'NO',
+
+    'Grass': 'Hierba', 'Tree': 'Árbol', 'Weed': 'Maleza',
+    'Low': 'Bajo', 'Moderate': 'Moderado', 'High': 'Alto', 'Very High': 'Muy alto'
+  },
+  'de-DE': {
+    humidity: 'Feuchtigkeit',
+    uv_index: 'UV-Index',
+    wind: 'Wind',
+    dir: 'Richt.',
+    pollen: 'Pollen',
+    aqi: 'AQI',
+    todays_trend: 'Trend heute',
+    calendar: 'Kalender',
+    up_next: 'Als Nächstes',
+    no_events: 'Keine Termine heute.',
+    loading: 'Laden...',
+    weather_unavailable: 'Wetterdaten nicht verfügbar',
+    sync_button: 'Synchronisieren',
+    configuration: 'Konfiguration',
+    config_yaml: 'Config YAML',
+    cancel: 'Abbrechen',
+    save_reload: 'Speichern',
+    config_help: 'Google Client ID für Kalenderintegration erforderlich.',
+
+    speed_kmh: 'km/h',
+    speed_mph: 'mph',
+
+    started: 'Begonnen',
+    in_d_h: 'in {d}T {h}Std',
+    in_h_m: 'in {h}Std {m}Min',
+    in_m: 'in {m}Min',
+    in_d: 'in {d}T',
+
+    'Sunny': 'Sonnig',
+    'Partly Cloudy': 'Teils bewölkt',
+    'Fog': 'Nebel',
+    'Drizzle': 'Nieselregen',
+    'Rain': 'Regen',
+    'Freezing Rain': 'Eisregen',
+    'Snow': 'Schnee',
+    'Snow Grains': 'Schneegriesel',
+    'Rain Showers': 'Regenschauer',
+    'Snow Showers': 'Schneeschauer',
+    'Storm': 'Sturm',
+    'Cloudy': 'Bewölkt',
+    'Clear': 'Klar',
+
+    'N': 'N', 'NE': 'NO', 'E': 'O', 'SE': 'SO', 
+    'S': 'S', 'SW': 'SW', 'W': 'W', 'NW': 'NW',
+
+    'Grass': 'Gräser', 'Tree': 'Bäume', 'Weed': 'Kräuter',
+    'Low': 'Niedrig', 'Moderate': 'Mittel', 'High': 'Hoch', 'Very High': 'Sehr hoch'
+  },
+  'fr-FR': {
+    humidity: 'Humidité',
+    uv_index: 'Indice UV',
+    wind: 'Vent',
+    dir: 'Dir.',
+    pollen: 'Pollen',
+    aqi: 'AQI',
+    todays_trend: 'Tendance',
+    calendar: 'Calendrier',
+    up_next: 'À suivre',
+    no_events: 'Aucun événement.',
+    loading: 'Chargement...',
+    weather_unavailable: 'Météo indisponible',
+    sync_button: 'Synchroniser',
+    configuration: 'Configuration',
+    config_yaml: 'Config YAML',
+    cancel: 'Annuler',
+    save_reload: 'Sauvegarder',
+    config_help: 'Google Client ID requis pour le calendrier.',
+
+    speed_kmh: 'km/h',
+    speed_mph: 'mi/h',
+
+    started: 'Commencé',
+    in_d_h: 'dans {d}j {h}h',
+    in_h_m: 'dans {h}h {m}m',
+    in_m: 'dans {m}m',
+    in_d: 'dans {d}j',
+
+    'Sunny': 'Ensoleillé',
+    'Partly Cloudy': 'Partiellement nuageux',
+    'Fog': 'Brouillard',
+    'Drizzle': 'Bruine',
+    'Rain': 'Pluie',
+    'Freezing Rain': 'Pluie verglaçante',
+    'Snow': 'Neige',
+    'Snow Grains': 'Neige en grains',
+    'Rain Showers': 'Averses de pluie',
+    'Snow Showers': 'Averses de neige',
+    'Storm': 'Orage',
+    'Cloudy': 'Nuageux',
+    'Clear': 'Clair',
+
+    'N': 'N', 'NE': 'NE', 'E': 'E', 'SE': 'SE', 
+    'S': 'S', 'SW': 'SO', 'W': 'O', 'NW': 'NO',
+
+    'Grass': 'Graminées', 'Tree': 'Arbres', 'Weed': 'Herbacées',
+    'Low': 'Faible', 'Moderate': 'Modéré', 'High': 'Élevé', 'Very High': 'Très élevé'
+  },
+  'zh-CN': {
+    humidity: '湿度',
+    uv_index: '紫外线指数',
+    wind: '风速',
+    dir: '风向',
+    pollen: '花粉',
+    aqi: '空气质量',
+    todays_trend: '今日趋势',
+    calendar: '日历',
+    up_next: '接下来',
+    no_events: '今天没有待办事项。',
+    loading: '加载中...',
+    weather_unavailable: '天气数据不可用',
+    sync_button: '同步日历',
+    configuration: '配置',
+    config_yaml: 'YAML 配置',
+    cancel: '取消',
+    save_reload: '保存并重新加载',
+    config_help: '要启用日历，请提供 Google Client ID。',
+
+    speed_kmh: '公里/小时',
+    speed_mph: '英里/小时',
+
+    started: '已开始',
+    in_d_h: '{d}天{h}小时后',
+    in_h_m: '{h}小时{m}分后',
+    in_m: '{m}分后',
+    in_d: '{d}天后',
+
+    'Sunny': '晴朗',
+    'Partly Cloudy': '局部多云',
+    'Fog': '雾',
+    'Drizzle': '毛毛雨',
+    'Rain': '雨',
+    'Freezing Rain': '冻雨',
+    'Snow': '雪',
+    'Snow Grains': '米雪',
+    'Rain Showers': '阵雨',
+    'Snow Showers': '阵雪',
+    'Storm': '暴风雨',
+    'Cloudy': '多云',
+    'Clear': '晴',
+
+    'N': '北', 'NE': '东北', 'E': '东', 'SE': '东南', 
+    'S': '南', 'SW': '西南', 'W': '西', 'NW': '西北',
+
+    'Grass': '草', 'Tree': '树木', 'Weed': '杂草',
+    'Low': '低', 'Moderate': '中', 'High': '高', 'Very High': '极高'
+  },
+  'ar-SA': {
+    humidity: 'الرطوبة',
+    uv_index: 'مؤشر UV',
+    wind: 'الرياح',
+    dir: 'الاتجاه',
+    pollen: 'اللقاح',
+    aqi: 'جودة الهواء',
+    todays_trend: 'اتجاه اليوم',
+    calendar: 'التقويم',
+    up_next: 'التالي',
+    no_events: 'لا توجد أحداث قادمة اليوم.',
+    loading: 'جار التحميل...',
+    weather_unavailable: 'بيانات الطقس غير متوفرة',
+    sync_button: 'مزامنة التقويم',
+    configuration: 'الإعدادات',
+    config_yaml: 'تكوين YAML',
+    cancel: 'إلغاء',
+    save_reload: 'حفظ وإعادة تحميل',
+    config_help: 'لتمكين التقويم، أدخل Google Client ID.',
+
+    speed_kmh: 'كم/س',
+    speed_mph: 'ميل/س',
+
+    started: 'بدأ',
+    in_d_h: 'بعد {d}ي {h}س',
+    in_h_m: 'بعد {h}س {m}د',
+    in_m: 'بعد {m}د',
+    in_d: 'بعد {d}ي',
+
+    'Sunny': 'مشمس',
+    'Partly Cloudy': 'غائم جزئيا',
+    'Fog': 'ضباب',
+    'Drizzle': 'رذاذ',
+    'Rain': 'مطر',
+    'Freezing Rain': 'مطر متجمد',
+    'Snow': 'ثلج',
+    'Snow Grains': 'حبيبات الثلج',
+    'Rain Showers': 'زخات مطر',
+    'Snow Showers': 'زخات ثلج',
+    'Storm': 'عاصفة',
+    'Cloudy': 'غائم',
+    'Clear': 'صافي',
+
+    'N': 'ش', 'NE': 'ش.ش', 'E': 'شرق', 'SE': 'ج.ش', 
+    'S': 'ج', 'SW': 'ج.غ', 'W': 'غرب', 'NW': 'ش.غ',
+
+    'Grass': 'عشب', 'Tree': 'شجر', 'Weed': 'عشبة',
+    'Low': 'منخفض', 'Moderate': 'معتدل', 'High': 'عالي', 'Very High': 'عالي جدا'
+  },
+  'ja-JP': {
+    humidity: '湿度',
+    uv_index: 'UV指数',
+    wind: '風速',
+    dir: '風向',
+    pollen: '花粉',
+    aqi: 'AQI',
+    todays_trend: '今日の傾向',
+    calendar: 'カレンダー',
+    up_next: '次へ',
+    no_events: '今日の予定はありません。',
+    loading: '読み込み中...',
+    weather_unavailable: '気象データなし',
+    sync_button: 'カレンダー同期',
+    configuration: '設定',
+    config_yaml: 'YAML設定',
+    cancel: 'キャンセル',
+    save_reload: '保存して再読み込み',
+    config_help: 'カレンダーを使用するにはGoogle Client IDを入力してください。',
+
+    speed_kmh: 'km/h',
+    speed_mph: 'マイル/時',
+
+    started: '開始済み',
+    in_d_h: 'あと{d}日{h}時間',
+    in_h_m: 'あと{h}時間{m}分',
+    in_m: 'あと{m}分',
+    in_d: 'あと{d}日',
+
+    'Sunny': '晴れ',
+    'Partly Cloudy': '晴れ時々曇り',
+    'Fog': '霧',
+    'Drizzle': '霧雨',
+    'Rain': '雨',
+    'Freezing Rain': '着氷性の雨',
+    'Snow': '雪',
+    'Snow Grains': '霧雪',
+    'Rain Showers': 'にわか雨',
+    'Snow Showers': 'にわか雪',
+    'Storm': '嵐',
+    'Cloudy': '曇り',
+    'Clear': '快晴',
+
+    'N': '北', 'NE': '北東', 'E': '東', 'SE': '南東', 
+    'S': '南', 'SW': '南西', 'W': '西', 'NW': '北西',
+
+    'Grass': 'イネ科', 'Tree': '樹木', 'Weed': '雑草',
+    'Low': '少ない', 'Moderate': 'やや多い', 'High': '多い', 'Very High': '非常に多い'
+  }
 };
 
 export const getTranslation = (key: string, locale: string = 'en-US'): string => {
-  // Simple fallback logic
-  const lang = translations[locale] ? locale : 'en-US';
-  return translations[lang][key] || translations['en-US'][key] || key;
+  // Try exact locale match (e.g., 'bg-BG')
+  if (translations[locale] && translations[locale][key]) {
+    return translations[locale][key];
+  }
+
+  // Try language code match (e.g., 'bg' from 'bg-BG')
+  const langCode = locale.split('-')[0];
+  const foundLocale = Object.keys(translations).find(k => k.startsWith(langCode));
+  if (foundLocale && translations[foundLocale][key]) {
+    return translations[foundLocale][key];
+  }
+
+  // Fallback to English
+  return translations['en-US'][key] || key;
 };

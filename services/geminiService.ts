@@ -29,13 +29,20 @@ export class GeminiService {
             type: Type.OBJECT,
             properties: {
               location_name: { type: Type.STRING },
+              units: {
+                type: Type.OBJECT,
+                properties: {
+                  temp: { type: Type.STRING },
+                  speed: { type: Type.STRING }
+                }
+              },
               current: {
                 type: Type.OBJECT,
                 properties: {
-                  temp_c: { type: Type.NUMBER },
+                  temp: { type: Type.NUMBER },
                   condition: { type: Type.STRING },
                   humidity: { type: Type.NUMBER },
-                  wind_kph: { type: Type.NUMBER },
+                  wind_speed: { type: Type.NUMBER },
                   wind_degree: { type: Type.NUMBER },
                   wind_dir: { type: Type.STRING },
                   uv_index: { type: Type.NUMBER },
@@ -55,7 +62,7 @@ export class GeminiService {
                     required: ["sunrise", "sunset"]
                   }
                 },
-                required: ["temp_c", "condition", "humidity", "wind_kph", "wind_degree", "wind_dir", "uv_index", "moon_phase", "astronomy"]
+                required: ["temp", "condition", "humidity", "wind_speed", "wind_degree", "wind_dir", "uv_index", "moon_phase", "astronomy"]
               },
               hourly: {
                 type: Type.ARRAY,
@@ -63,9 +70,9 @@ export class GeminiService {
                   type: Type.OBJECT,
                   properties: {
                     time: { type: Type.STRING },
-                    temp_c: { type: Type.NUMBER }
+                    temp: { type: Type.NUMBER }
                   },
-                  required: ["time", "temp_c"]
+                  required: ["time", "temp"]
                 }
               },
               forecast: {
@@ -74,11 +81,11 @@ export class GeminiService {
                   type: Type.OBJECT,
                   properties: {
                     day: { type: Type.STRING, description: "Full name of the day, e.g. Monday" },
-                    temp_max_c: { type: Type.NUMBER },
-                    temp_min_c: { type: Type.NUMBER },
+                    temp_max: { type: Type.NUMBER },
+                    temp_min: { type: Type.NUMBER },
                     condition: { type: Type.STRING }
                   },
-                  required: ["day", "temp_max_c", "temp_min_c", "condition"]
+                  required: ["day", "temp_max", "temp_min", "condition"]
                 }
               }
             },
@@ -88,7 +95,12 @@ export class GeminiService {
       });
 
       if (response.text) {
-        return JSON.parse(response.text) as WeatherData;
+        const data = JSON.parse(response.text) as WeatherData;
+        // Ensure units are set if AI forgets, default to Metric as per prompt
+        if (!data.units) {
+            data.units = { temp: '°C', speed: 'km/h' };
+        }
+        return data;
       }
       throw new Error("No response text from Gemini");
     } catch (error) {
