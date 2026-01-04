@@ -49,17 +49,62 @@ export class WeatherService {
     };
   }
 
-  // Helper: Get coordinates once. 
-  // 1. Try Google Maps Geocoding (if API key).
-  // 2. Fallback to Open-Meteo Geocoding.
-  private async getCoordinates(location: string, locale: string): Promise<{ lat: number; lng: number; name: string }> {
-      // Use cached if available
+  // Public method to retrieve the currently active coordinates (GPS or Resolved Config)
+  // This ensures the routing service uses the same "Fixed Location" as the weather.
+  async getCurrentCoordinates(configLocation: string, locale: string): Promise<{ lat: number; lng: number; name: string }> {
       if (this.cachedCoords) {
-          console.log("[WeatherService] Using cached coordinates.");
           return this.cachedCoords;
       }
+      return this.resolveCoordinates(configLocation, locale);
+  }
 
-      // 1. Try Google Maps Geocoding
+  // Resolves coordinates based on priority:
+  // 1. Browser GPS (if available/allowed)
+  // 2. Configured Location (Google Maps Geocoding)
+  // 3. Configured Location (Open-Meteo Fallback)
+  private async resolveCoordinates(location: string, locale: string): Promise<{ lat: number; lng: number; name: string }> {
+      // 1. Try GPS
+      try {
+        const gpsCoords = await new Promise<{ lat: number; lng: number; name: string } | null>((resolve) => {
+            if (!navigator.geolocation) {
+                resolve(null);
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(
+                async (position) => {
+                   const { latitude, longitude } = position.coords;
+                   // Reverse geocode to get name if possible, or just use coords
+                   let name = "Current Location";
+                   // Optional: We could reverse geocode here to get a pretty name for the UI
+                   console.log(`[WeatherService] GPS Location found: ${latitude}, ${longitude}`);
+                   resolve({ lat: latitude, lng: longitude, name });
+                },
+                (err) => {
+                    console.warn("[WeatherService] GPS permission denied or failed.", err);
+                    resolve(null);
+                },
+                { timeout: 5000 }
+            );
+        });
+
+        if (gpsCoords) {
+             // If we have an API key, let's try to get a pretty name for the GPS coords
+             if (this.apiKey) {
+                 try {
+                     const res = await fetch(`https://maps.googleapis.com/maps/api/geocode/json?latlng=${gpsCoords.lat},${gpsCoords.lng}&key=${this.apiKey}`).then(r => r.json());
+                     if (res.results && res.results.length > 0) {
+                         gpsCoords.name = res.results[0].formatted_address; // Update name
+                     }
+                 } catch (e) { /* ignore */ }
+             }
+             this.cachedCoords = gpsCoords;
+             return gpsCoords;
+        }
+      } catch (e) {
+          console.error("GPS check error", e);
+      }
+
+      // 2. Try Google Maps Geocoding with Config Location
       if (this.apiKey) {
           try {
               console.log(`[WeatherService] Geocoding via Google Maps API for: ${location}`);
@@ -85,7 +130,7 @@ export class WeatherService {
           console.log("[WeatherService] No Google API Key provided. Skipping Google Maps Geocoding.");
       }
 
-      // 2. Fallback to Open-Meteo
+      // 3. Fallback to Open-Meteo
       console.log(`[WeatherService] Geocoding via Open-Meteo for: ${location}`);
       let geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1&language=${locale.split('-')[0]}&format=json`).then(r => r.json());
       
@@ -176,8 +221,9 @@ export class WeatherService {
 
   async getWeather(location: string, locale: string = "en-US"): Promise<WeatherData> {
     try {
-        // Step 1: Get Coords (Google Maps or OpenMeteo)
-        const { lat, lng, name } = await this.getCoordinates(location, locale);
+        // Step 1: Get Coords (GPS, Google Maps or OpenMeteo)
+        // Uses the shared resolve method
+        const { lat, lng, name } = await this.resolveCoordinates(location, locale);
         
         // Step 2: Determine Units
         const units = this.getUnits(locale);

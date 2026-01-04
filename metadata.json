@@ -1,5 +1,7 @@
 {
   "name": "E-Ink Dashboard",
   "description": "A high-contrast, distraction-free dashboard optimized for E-Ink displays showing weather and calendar events.",
-  "requestFramePermissions": []
+  "requestFramePermissions": [
+    "geolocation"
+  ]
 }

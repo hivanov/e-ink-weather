@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { CalendarEvent } from '../types';
+import { CalendarEvent, TravelMode } from '../types';
 import { Icons } from '../constants';
 import { getTranslation } from '../utils/i18n';
 
@@ -45,6 +45,37 @@ const getRelativeTime = (dateStr: string, type: 'appointment' | 'schedule', now:
         }
         return format('in_m', { m: diffMins });
     }
+};
+
+const TravelDetails: React.FC<{ event: CalendarEvent, locale: string }> = ({ event, locale }) => {
+    if (!event.travel) return null;
+
+    const { mode, durationSeconds, leaveTime, bufferMinutes } = event.travel;
+    const durationMins = Math.round(durationSeconds / 60);
+    
+    let Icon = Icons.Car;
+    if (mode === TravelMode.WALK) Icon = Icons.Walk;
+    if (mode === TravelMode.TRANSIT) Icon = Icons.Transit;
+
+    // Ensure leaveTime is a valid Date object
+    const safeLeaveTime = new Date(leaveTime);
+
+    return (
+        <div className="mt-2 flex items-center gap-4 text-sm font-mono border-t border-gray-200 pt-2">
+            <div className="flex items-center gap-1">
+                <Icon style={{ fontSize: 16 }} />
+                <span>
+                    {getTranslation('leave_at', locale)} <strong>{safeLeaveTime.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}</strong>
+                </span>
+            </div>
+            <div>
+                {getTranslation('travel_time', locale)}: {durationMins}m
+            </div>
+            <div className="text-gray-500">
+                {getTranslation('arrive_early', locale).replace('{m}', bufferMinutes.toString())}
+            </div>
+        </div>
+    );
 };
 
 export const CalendarWidget: React.FC<Props> = ({ events, nextEvent, configEmail, locale }) => {
@@ -100,6 +131,8 @@ export const CalendarWidget: React.FC<Props> = ({ events, nextEvent, configEmail
                              {new Date(evt.startTime).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })} - 
                              {new Date(evt.endTime).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
                         </div>
+                        {/* Travel Info */}
+                        <TravelDetails event={evt} locale={locale} />
                     </div>
                 </div>
             ))}
@@ -119,6 +152,22 @@ export const CalendarWidget: React.FC<Props> = ({ events, nextEvent, configEmail
                     <div className="text-xl font-mono">
                         {new Date(nextEvent.startTime).toLocaleString(locale, { weekday: 'short', hour: '2-digit', minute: '2-digit' })}
                     </div>
+                    {/* Dark Mode Travel Details */}
+                    {nextEvent.travel && (
+                        <div className="mt-2 flex items-center gap-4 text-sm font-mono text-gray-300">
+                            <div className="flex items-center gap-1">
+                                {nextEvent.travel.mode === TravelMode.WALK && <Icons.Walk style={{ fontSize: 16 }} />}
+                                {nextEvent.travel.mode === TravelMode.DRIVE && <Icons.Car style={{ fontSize: 16 }} />}
+                                {nextEvent.travel.mode === TravelMode.TRANSIT && <Icons.Transit style={{ fontSize: 16 }} />}
+                                <span>
+                                    {getTranslation('leave_at', locale)} {new Date(nextEvent.travel.leaveTime).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' })}
+                                </span>
+                            </div>
+                            <div>
+                                {Math.round(nextEvent.travel.durationSeconds/60)}m
+                            </div>
+                        </div>
+                    )}
                 </div>
                 <div className="text-right">
                     <div className="text-2xl font-bold text-gray-300">

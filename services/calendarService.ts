@@ -115,6 +115,7 @@ export class CalendarService {
       title: item.summary || 'No Title',
       startTime: item.start.dateTime || item.start.date,
       endTime: item.end.dateTime || item.end.date,
+      location: item.location,
       isAllDay: !item.start.dateTime
     }));
 
@@ -135,6 +136,7 @@ export class CalendarService {
             title: item.summary || 'No Title',
             startTime: item.start.dateTime || item.start.date,
             endTime: item.end.dateTime || item.end.date,
+            location: item.location,
             isAllDay: !item.start.dateTime
         };
     }

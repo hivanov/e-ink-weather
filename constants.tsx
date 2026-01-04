@@ -16,12 +16,16 @@ import Spa from '@mui/icons-material/Spa'; // Leaf/AQI
 import FilterVintage from '@mui/icons-material/FilterVintage'; // Flower/Pollen
 import Thunderstorm from '@mui/icons-material/Thunderstorm';
 import Cyclone from '@mui/icons-material/Cyclone';
+import DirectionsWalk from '@mui/icons-material/DirectionsWalk';
+import DirectionsCar from '@mui/icons-material/DirectionsCar';
+import DirectionsBus from '@mui/icons-material/DirectionsBus';
 
 export const DEFAULT_CONFIG_YAML = `
 # E-Ink Dashboard Configuration
 weather_location: "Sofia, Bulgaria"
 weather_station_id: "auto"
 refresh_interval_minutes: 15
+google_api_key: ""
 google_client_id: "" 
 google_client_secret: "" # Not required for Implicit Flow
 `.trim();
@@ -121,12 +125,15 @@ export const Icons = {
   Humidity: WaterDrop,
   Wind: Air,
   Compass: Explore,
-  WindDirection: WindDirectionIcon, // Add new icon
+  WindDirection: WindDirectionIcon, 
   Moon: DarkMode,
   Alert: Warning,
   UV: Brightness7,
   AstroRise: NorthEast,
   AstroSet: SouthWest,
   Leaf: Spa,
-  Pollen: FilterVintage
+  Pollen: FilterVintage,
+  Walk: DirectionsWalk,
+  Car: DirectionsCar,
+  Transit: DirectionsBus
 };

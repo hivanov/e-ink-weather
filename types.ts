@@ -42,12 +42,29 @@ export interface WeatherData {
   }>;
 }
 
+export enum TravelMode {
+  WALK = 'WALK',
+  DRIVE = 'DRIVE',
+  TRANSIT = 'TRANSIT'
+}
+
+export interface TravelInfo {
+  mode: TravelMode;
+  durationSeconds: number;
+  leaveTime: Date;
+  arrivalTime: Date; // The calculated arrival time (event start - buffer)
+  bufferMinutes: number;
+  distanceMeters: number;
+}
+
 export interface CalendarEvent {
   id: string;
   title: string;
   startTime: string; // ISO string
   endTime: string;   // ISO string
+  location?: string;
   isAllDay?: boolean;
+  travel?: TravelInfo;
 }
 
 export interface AppConfig {
@@ -56,6 +73,7 @@ export interface AppConfig {
   refresh_interval_minutes: number;
   google_client_id?: string;
   google_client_secret?: string;
+  google_api_key?: string;
 }
 
 export enum WeatherCondition {

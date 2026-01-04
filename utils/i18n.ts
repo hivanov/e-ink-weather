@@ -19,7 +19,12 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'Config YAML',
     cancel: 'Cancel',
     save_reload: 'Save & Reload',
-    config_help: 'To enable Real Calendar, provide a Google Client ID. Ensure the origin is added to Authorized Javascript Origins.',
+    config_help: 'To enable Real Calendar, provide a Google Client ID. To enable Routing/Geo, provide a Google API Key.',
+    
+    // Travel
+    leave_at: 'Leave at',
+    travel_time: 'Travel',
+    arrive_early: 'Arrive {m}m early',
     
     // Units
     speed_kmh: 'km/h',
@@ -73,8 +78,12 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'YAML Конфигурация',
     cancel: 'Отказ',
     save_reload: 'Запис и Презареждане',
-    config_help: 'За да активирате календара, въведете Google Client ID. Уверете се, че домейнът е добавен в Authorized Javascript Origins.',
+    config_help: 'За да активирате календара, въведете Google Client ID. За Routing/Geo, въведете Google API Key.',
     
+    leave_at: 'Тръгване в',
+    travel_time: 'Път',
+    arrive_early: '{m}м по-рано',
+
     speed_kmh: 'км/ч',
     speed_mph: 'мили/ч',
 
@@ -122,8 +131,12 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'YAML Конфиг',
     cancel: 'Отмена',
     save_reload: 'Сохранить',
-    config_help: 'Введите Google Client ID для календаря. Добавьте домен в Authorized Javascript Origins.',
+    config_help: 'Введите Google Client ID для календаря. Google API Key для маршрутов.',
     
+    leave_at: 'Выход в',
+    travel_time: 'В пути',
+    arrive_early: 'за {m}м до',
+
     speed_kmh: 'км/ч',
     speed_mph: 'миль/ч',
 
@@ -171,7 +184,11 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'Config YAML',
     cancel: 'Cancelar',
     save_reload: 'Guardar',
-    config_help: 'Para usar el calendario, añade un Google Client ID.',
+    config_help: 'Para usar el calendario, añade un Google Client ID. Para rutas, API Key.',
+
+    leave_at: 'Salir a las',
+    travel_time: 'Viaje',
+    arrive_early: '{m}m antes',
 
     speed_kmh: 'km/h',
     speed_mph: 'mi/h',
@@ -220,7 +237,11 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'Config YAML',
     cancel: 'Abbrechen',
     save_reload: 'Speichern',
-    config_help: 'Google Client ID für Kalenderintegration erforderlich.',
+    config_help: 'Google Client ID für Kalenderintegration. Google API Key für Routen.',
+
+    leave_at: 'Aufbruch',
+    travel_time: 'Reise',
+    arrive_early: '{m}m früher',
 
     speed_kmh: 'km/h',
     speed_mph: 'mph',
@@ -269,7 +290,11 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'Config YAML',
     cancel: 'Annuler',
     save_reload: 'Sauvegarder',
-    config_help: 'Google Client ID requis pour le calendrier.',
+    config_help: 'Google Client ID requis pour le calendrier. Google API Key pour les itinéraires.',
+
+    leave_at: 'Partir à',
+    travel_time: 'Trajet',
+    arrive_early: '{m}m avant',
 
     speed_kmh: 'km/h',
     speed_mph: 'mi/h',
@@ -318,7 +343,11 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'YAML 配置',
     cancel: '取消',
     save_reload: '保存并重新加载',
-    config_help: '要启用日历，请提供 Google Client ID。',
+    config_help: '要启用日历，请提供 Google Client ID。路线需要 API Key。',
+
+    leave_at: '出发时间',
+    travel_time: '路程',
+    arrive_early: '提前{m}分',
 
     speed_kmh: '公里/小时',
     speed_mph: '英里/小时',
@@ -367,7 +396,11 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'تكوين YAML',
     cancel: 'إلغاء',
     save_reload: 'حفظ وإعادة تحميل',
-    config_help: 'لتمكين التقويم، أدخل Google Client ID.',
+    config_help: 'لتمكين التقويم، أدخل Google Client ID. للمسارات API Key.',
+
+    leave_at: 'المغادرة',
+    travel_time: 'السفر',
+    arrive_early: '{m}د مبكرا',
 
     speed_kmh: 'كم/س',
     speed_mph: 'ميل/س',
@@ -416,7 +449,11 @@ export const translations: Record<string, Record<string, string>> = {
     config_yaml: 'YAML設定',
     cancel: 'キャンセル',
     save_reload: '保存して再読み込み',
-    config_help: 'カレンダーを使用するにはGoogle Client IDを入力してください。',
+    config_help: 'カレンダーにはGoogle Client ID、ルートにはAPI Keyが必要です。',
+
+    leave_at: '出発',
+    travel_time: '移動',
+    arrive_early: '{m}分前着',
 
     speed_kmh: 'km/h',
     speed_mph: 'マイル/時',
@@ -449,19 +486,8 @@ export const translations: Record<string, Record<string, string>> = {
   }
 };
 
-export const getTranslation = (key: string, locale: string = 'en-US'): string => {
-  // Try exact locale match (e.g., 'bg-BG')
-  if (translations[locale] && translations[locale][key]) {
-    return translations[locale][key];
-  }
-
-  // Try language code match (e.g., 'bg' from 'bg-BG')
-  const langCode = locale.split('-')[0];
-  const foundLocale = Object.keys(translations).find(k => k.startsWith(langCode));
-  if (foundLocale && translations[foundLocale][key]) {
-    return translations[foundLocale][key];
-  }
-
-  // Fallback to English
-  return translations['en-US'][key] || key;
+export const getTranslation = (key: string, locale: string): string => {
+  const dict = translations[locale] || translations['en-US'];
+  // Fallback chain: locale -> en-US -> key itself
+  return dict[key] || translations['en-US'][key] || key;
 };
